@@ -618,6 +618,8 @@ static void HelpLong(void) {
   printf("  -roi <x1> <y1> <x2> <y2> encode rectangle as high-quality ROI\n");
   printf("  -roi_mb <idx,...> ....... encode listed macroblock indices as ROI\n"
          "                           (non-rectangular; overrides -roi)\n");
+  printf("  -roi_q <in> <out> ....... quality (0..100) inside / outside the ROI\n"
+         "                           (default: finest inside, coarsest outside)\n");
   printf("  -resize <w> <h> ........ resize picture (*after* any cropping)\n");
   printf("  -resize_mode <string> .. one of: up_only, down_only,"
          " always (default)\n");
@@ -882,6 +884,10 @@ int main(int argc, const char* argv[]) {
       config.roi_y1 = ExUtilGetInt(argv[++c], 0, &parse_error);
       config.roi_x2 = ExUtilGetInt(argv[++c], 0, &parse_error);
       config.roi_y2 = ExUtilGetInt(argv[++c], 0, &parse_error);
+    } else if (!strcmp(argv[c], "-roi_q") && c + 2 < argc) {
+      config.roi_custom_q = 1;
+      config.roi_q_in = ExUtilGetInt(argv[++c], 0, &parse_error);
+      config.roi_q_out = ExUtilGetInt(argv[++c], 0, &parse_error);
     } else if (!strcmp(argv[c], "-roi_mb") && c + 1 < argc) {
       // Parse comma-separated macroblock indices: -roi_mb 0,1,2,5,6,7,...
       const char* p = argv[++c];

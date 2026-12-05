@@ -297,6 +297,15 @@ static void SetupMatrices(VP8Encoder* enc) {
 // save a little decoding-CPU by turning filtering off for these.
 #define FSTRENGTH_CUTOFF 2
 
+static double QualityToCompression(double c);
+
+// Quantizer index for a quality in [0..100], without spatial noise shaping.
+static int ROIQualityToQuant(int quality) {
+  const double q = (quality < 0) ? 0. : (quality > 100) ? 1. : quality / 100.;
+  const int quant = (int)(127. * (1. - QualityToCompression(q)));
+  return clip(quant, 0, 127);
+}
+
 static void SetupFilterStrength(VP8Encoder* const enc) {
   int i;
   // level0 is in [0..500]. Using '-f 50' as filter_strength is mid-filtering.
@@ -305,7 +314,12 @@ static void SetupFilterStrength(VP8Encoder* const enc) {
     VP8SegmentInfo* const m = &enc->dqm[i];
     // ROI mode: override quant before qstep is derived from it
     if (enc->config->roi == 1 || enc->config->roi_mb_mask != NULL) {
-      m->quant = (i == 0) ? 127 : (i == 1) ? 0 : m->quant;
+      if (enc->config->roi_custom_q) {
+        if (i == 0) m->quant = ROIQualityToQuant(enc->config->roi_q_out);
+        if (i == 1) m->quant = ROIQualityToQuant(enc->config->roi_q_in);
+      } else {
+        m->quant = (i == 0) ? 127 : (i == 1) ? 0 : m->quant;
+      }
     }
     // We focus on the quantization of AC coeffs.
     const int qstep = kAcTable[clip(m->quant, 0, 127)] >> 2;
@@ -314,7 +328,8 @@ static void SetupFilterStrength(VP8Encoder* const enc) {
     // Segments with lower complexity ('beta') will be less filtered.
     const int f = base_strength * level0 / (256 + m->beta);
     m->fstrength = (f < FSTRENGTH_CUTOFF) ? 0 : (f > 63) ? 63 : f;
-    if (enc->config->roi == 1 || enc->config->roi_mb_mask != NULL) {
+    if ((enc->config->roi == 1 || enc->config->roi_mb_mask != NULL) &&
+        !enc->config->roi_custom_q) {
       m->fstrength = (i == 0) ? 63 : (i == 1) ? 0 : m->fstrength;
     }
   }

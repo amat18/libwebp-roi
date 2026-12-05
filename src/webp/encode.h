@@ -164,6 +164,14 @@ struct WebPConfig {
   // When non-NULL, takes precedence over roi_x1/x2/y1/y2.
   // Caller is responsible for allocation and freeing.
   const uint8_t* roi_mb_mask;
+
+  // ROI quality. When roi_custom_q is 1, the ROI blocks are encoded with the
+  // quality roi_q_in and the other blocks with roi_q_out (both 0..100), and
+  // the loop filter is derived normally. When 0, the ROI uses the finest
+  // quantizer and the rest the coarsest one (the original demo behavior).
+  int roi_custom_q;
+  int roi_q_in;
+  int roi_q_out;
 };
 
 // Enumerate some predefined settings for WebPConfig, depending on the type

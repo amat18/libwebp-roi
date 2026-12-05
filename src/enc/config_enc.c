@@ -59,6 +59,13 @@ int WebPConfigInitInternal(WebPConfig* config,
   config->low_memory = 0;
   config->near_lossless = 100;
   config->use_sharp_yuv = 0;
+  config->roi = 0;
+  config->roi_x1 = config->roi_x2 = 0;
+  config->roi_y1 = config->roi_y2 = 0;
+  config->roi_mb_mask = NULL;
+  config->roi_custom_q = 0;
+  config->roi_q_in = 90;
+  config->roi_q_out = 50;
 
   // TODO(skal): tune.
   switch (preset) {
